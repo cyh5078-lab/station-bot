@@ -1,0 +1,25 @@
+# Render.com 배포 설정
+# https://render.com 에서 New → Web Service → GitHub 연결 후 사용
+
+services:
+  - type: worker           # 웹서버 아닌 백그라운드 프로세스
+    name: station-bot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python telegram_bot.py
+
+    # 환경변수 (Render 대시보드 Environment 탭에서 직접 입력)
+    envVars:
+      - key: BOT_TOKEN
+        sync: false        # 대시보드에서 직접 입력 (보안)
+      - key: DB_PATH
+        value: /opt/render/project/data/bot_data.db
+
+    # 무료 플랜: 15분 idle 후 슬립 → Worker 타입은 슬립 없음
+    plan: free
+
+    # 디스크 마운트 (SQLite 영구 저장)
+    disk:
+      name: bot-data
+      mountPath: /opt/render/project/data
+      sizeGB: 1
